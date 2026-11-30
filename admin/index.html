@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Console Admin — The Golden Beast</title>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/the-golden-beast-site-v2/css/admin.css">
+  <link rel="stylesheet" href="../css/admin.css">
 </head>
 <body>
   <div id="login" class="login">
@@ -17,6 +17,7 @@
       <input id="admin-password" type="password" placeholder="Mot de passe administrateur" autocomplete="off">
       <button class="btn primary" id="btn-login">Entrer dans la console</button>
       <small id="login-error"></small>
+      <small>La session reste locale à cet appareil : aucun jeton ni secret n'est affiché ni partagé ici.</small>
     </div>
   </div>
 
@@ -113,8 +114,8 @@
       <section class="panel" data-panel="stream">
         <div class="card">
           <h3>Lien de l'application</h3>
-          <div class="inline"><input id="stream-link" value="https://yousseftuto14.github.io/beast/index.html"><button class="btn primary" id="btn-copy-link">Copier le lien</button></div>
-          <small>Ce lien sert au partage, aux QR codes et aux annonces.</small>
+          <div class="inline"><input id="stream-link" value="https://yousseftuto14.github.io/golden-beast-downloads.html" readonly title="Lien officiel du site dédié — non modifiable"><button class="btn primary" id="btn-copy-link">Copier le lien</button></div>
+          <small>Ce lien officiel (site dédié GitHub Pages) sert au partage, aux QR codes et aux annonces. Les mises à jour proposent deux choix : installation en direct depuis GitHub Releases, ou téléchargement depuis cette page du site.</small>
         </div>
         <div class="card">
           <h3>Diffusion & partage</h3>
@@ -176,6 +177,6 @@
     </main>
   </div>
   <div id="toast" class="toast hidden"></div>
-  <script src="/the-golden-beast-site-v2/js/admin.js"></script>
+  <script src="../js/admin.js"></script>
 </body>
 </html>
