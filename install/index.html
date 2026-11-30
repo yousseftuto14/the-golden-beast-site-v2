@@ -25,40 +25,63 @@
   <p>Scannez le code de votre appareil, ou envoyez ce lien sur WhatsApp.</p>
   <p class="sub" id="apk-live-version">Dernière version APK : chargement…</p>
   <script>
-    fetch('/the-golden-beast-site-v2/version.json', { cache: 'no-store' })
+    /* Liens officiels : site dédié GitHub Pages et GitHub Releases uniquement. */
+    var APK_URL = 'https://github.com/yousseftuto14/the-black-beast/releases/download/v2.3.9-b120/TheGoldenBeast-v2.3.9-b120.apk';
+    var SITE_URL = 'https://yousseftuto14.github.io/golden-beast-downloads.html';
+    function applyLinks() {
+      Array.prototype.forEach.call(document.querySelectorAll('[data-apk-link]'), function (a) {
+        a.href = APK_URL; a.textContent = APK_URL;
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-site-link]'), function (a) {
+        a.href = SITE_URL; a.textContent = SITE_URL;
+      });
+    }
+    fetch('../version.json', { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (v) {
         var el = document.getElementById('apk-live-version');
         if (el && v && v.version) el.textContent = 'Dernière version APK disponible : v' + v.version + ' (build ' + v.build + ')';
+        if (v && v.apkUrl) APK_URL = v.apkUrl;
+        if (v && v.siteTelechargements) SITE_URL = v.siteTelechargements;
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyLinks);
+        else applyLinks();
       })
       .catch(function () {});
   </script>
   <div class="grid">
     <div class="card">
       <h2>📱 Android — APK</h2>
-      <img class="qr" src="/the-golden-beast-site-v2/assets/qr-android.png" alt="QR code installation Android">
-      <a class="url" href="https://github.com/yousseftuto14/the-black-beast/releases/latest">https://github.com/yousseftuto14/the-black-beast/releases/latest</a>
+      <img class="qr" src="../assets/qr-android.png" alt="QR code installation Android">
+      <a class="url" data-apk-link href="https://github.com/yousseftuto14/the-black-beast/releases/download/v2.3.9-b120/TheGoldenBeast-v2.3.9-b120.apk">https://github.com/yousseftuto14/the-black-beast/releases/download/v2.3.9-b120/TheGoldenBeast-v2.3.9-b120.apk</a>
       <ol>
         <li>Scannez le code avec votre téléphone.</li>
         <li>Ouvrez le fichier APK téléchargé.</li>
         <li>Autorisez l'installation depuis cette source si demandé.</li>
         <li>Installez et ouvrez <b>The Golden Beast</b>.</li>
       </ol>
-      <a class="btn" href="https://github.com/yousseftuto14/the-black-beast/releases/latest">Télécharger le dernier APK sur GitHub</a>
+      <a class="btn" data-apk-link href="https://github.com/yousseftuto14/the-black-beast/releases/download/v2.3.9-b120/TheGoldenBeast-v2.3.9-b120.apk">Télécharger le dernier APK (GitHub Releases)</a>
     </div>
     <div class="card">
       <h2>🍎 iPhone — PWA</h2>
-      <img class="qr" src="/the-golden-beast-site-v2/assets/qr-iphone.png" alt="QR code installation iPhone">
-      <a class="url" href="https://yousseftuto14.github.io/beast/index.html">https://yousseftuto14.github.io/beast/index.html</a>
+      <img class="qr" src="../assets/qr-iphone.png" alt="QR code installation iPhone">
+      <a class="url" data-site-link href="https://yousseftuto14.github.io/golden-beast-downloads.html">https://yousseftuto14.github.io/golden-beast-downloads.html</a>
       <ol>
         <li>Ouvrez le lien dans <b>Safari</b>.</li>
         <li>Touchez <b>Partager</b> (carré avec flèche).</li>
         <li>Choisissez <b>« Sur l'écran d'accueil »</b>.</li>
         <li>L'icône <b>Golden Beast</b> apparaît.</li>
       </ol>
-      <a class="btn" href="/the-golden-beast-site-v2/iphone/">Guide détaillé</a>
+      <a class="btn" href="../iphone/">Guide détaillé</a>
     </div>
   </div>
-  <p class="note">Sur iPhone, aucun APK, DMG ou IPA n'est nécessaire pour cette version PWA. Les mises à jour de l'interface arrivent automatiquement sur les deux plateformes.</p>
+  <div class="card" style="max-width:900px;margin:16px auto 0">
+    <h2>🔄 Deux façons de rester à jour</h2>
+    <ol style="text-align:left;background:#fff6dd;border-radius:12px;padding:14px 16px 14px 34px;margin:10px 0;font-size:13px">
+      <li><b>Option 1 — Installation en direct :</b> dans l'application, « Télécharger en direct » récupère l'APK depuis GitHub Releases, vérifie la taille et l'empreinte SHA-256, puis demande l'autorisation « sources inconnues » avant l'installation. Aucun repli automatique vers le site.</li>
+      <li><b>Option 2 — Via le site dédié :</b> « GitHub — dernière release » ouvre la page de téléchargements du site, qui contient le lien APK direct et le lien GitHub. Sur iPhone, on utilise Safari et « Sur l'écran d'accueil » — aucun APK, DMG ou IPA n'est nécessaire.</li>
+    </ol>
+    <p class="note">Les mises à jour proviennent uniquement du site dédié GitHub Pages et de GitHub Releases. Vos réglages et vos cartes restent en place.</p>
+  </div>
+  <p class="note">Installateur The Golden Beast — les liens ci-dessus restent valables hors ligne une fois la page chargée.</p>
 </body>
 </html>
