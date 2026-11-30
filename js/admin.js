@@ -65,7 +65,7 @@
 
   const copyLink = $('#btn-copy-link');
   if (copyLink) copyLink.addEventListener('click', async () => {
-    const v = ($('#stream-link') || {}).value || 'https://yousseftuto14.github.io/beast/index.html';
+    const v = ($('#stream-link') || {}).value || 'https://yousseftuto14.github.io/golden-beast-downloads.html';
     try { await navigator.clipboard.writeText(v); toast('Lien copié'); }
     catch (e) { window.prompt('Copiez le lien :', v); }
   });
@@ -94,6 +94,8 @@
   async function api(path, options) {
     const opts = Object.assign({}, options || {});
     opts.headers = Object.assign({}, opts.headers || {});
+    // Jeton de session déjà présent sur cet appareil : il n'est jamais saisi
+    // dans l'interface, jamais affiché et jamais renvoyé dans une réponse.
     const token = localStorage.getItem('cr_admin_token');
     if (token) opts.headers['X-Admin-Token'] = token;
     const res = await fetch(path, opts);

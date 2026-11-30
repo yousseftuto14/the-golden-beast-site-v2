@@ -13,7 +13,7 @@
   const state = {
     mode: 'demo',
     config: {
-      version: '2.3.7', build: 118, maintenance: false,
+      version: '2.3.9', build: 120, maintenance: false,
       serverUrl: localStorage.getItem('cr_server') || '',
       token: localStorage.getItem('cr_token') || ''
     },
@@ -139,8 +139,13 @@
         let arg = '{}';
         if (typeof payload === 'string') arg = payload || '{}';
         else if (payload !== undefined && payload !== null) arg = JSON.stringify(payload) || '{}';
-        const r = window.AndroidBridge.call(method, arg);
-        return r ? JSON.parse(r) : null;
+        const raw = window.AndroidBridge.call(method, arg);
+        if (raw === undefined || raw === null || raw === '') return null;
+        let r = raw;
+        if (typeof raw === 'string') r = JSON.parse(raw);
+        // Réponse défensive : seul un objet JSON est exploitable (ni chaîne, ni nombre, ni tableau).
+        if (!r || typeof r !== 'object' || Array.isArray(r)) return null;
+        return r;
       }
     } catch (e) { console.warn('native error', method, e); }
     return null;
@@ -441,9 +446,12 @@
       html += `<li><b>v${esc(h.version || '')} — ${esc(h.date || '')}</b></li>`;
       html += (h.notes || []).map(n => `<li>${esc(n)}</li>`).join('');
     });
-    $('#update-version').textContent = version;
-    $('#update-list').innerHTML = html || ('<li>Version installée : v' + esc(state.installedVersion || state.config.version || '') + (state.installedBuild ? ' (build ' + state.installedBuild + ')' : '') + '</li><li>Version disponible : ' + esc(manifest.tag || version) + '</li>');
-    $('#update-notice').classList.remove('hidden');
+    const versionEl = $('#update-version');
+    if (versionEl) versionEl.textContent = version;
+    const listEl = $('#update-list');
+    if (listEl) listEl.innerHTML = html || ('<li>Version installée : v' + esc(state.installedVersion || state.config.version || '') + (state.installedBuild ? ' (build ' + state.installedBuild + ')' : '') + '</li><li>Version disponible : ' + esc(manifest.tag || version) + '</li>');
+    const noticeBox = $('#update-notice');
+    if (noticeBox) noticeBox.classList.remove('hidden');
     clearTimeout(showUpdateNotice._noticeTimer);
     showUpdateNotice._noticeTimer = setTimeout(() => {
       const n = $('#update-notice');
@@ -461,7 +469,7 @@
       $('#dev-notes').value = devNotes.join('\n');
     }
     if (isNew) {
-      toast('✨ Nouveautés ' + version + ' disponibles');
+      toast('✨ Nouvelle version disponible : v' + version);
       try { showUpdateCta(); } catch (e) {}
       if (window.CRSound) CRSound.update();
       const ov = $('#update-overlay');
@@ -542,52 +550,44 @@
     if (state.maintCheckInFlight || Date.now() - state.lastMaintSync < 3000) return;
     checkMaintenance();
   }
-  function manifestFromVersionFile(file, source) {
-    if (!file || !file.version) return null;
-    const tag = file.tag || ('v' + file.version + '-b' + (file.build || 0));
+  // Repli honnête : jamais une version distante « présumée », uniquement la version
+  // installée vérifiée localement (BuildConfig/natif > version.json embarqué).
+  function offlineManifest() {
     return {
-      version: String(file.version), build: Number(file.build || 0), tag: tag,
-      noticeId: file.noticeId || tag,
-      releaseUrl: 'https://github.com/yousseftuto14/the-black-beast/releases/tag/' + tag,
-      apkUrl: file.apkUrl || '', apkName: file.apk || ('TheGoldenBeast-' + tag + '.apk'),
-      apkSize: Number(file.apkTaille || file.apkSize || 0),
-      apkSha256: String(file.apkSha256 || '').toLowerCase(), source: source || 'version.json'
+      version: String(state.installedVersion || state.config.version || ''),
+      build: Number(state.installedBuild || state.config.build || 0),
+      tag: '', noticeId: '', releaseUrl: '', apkUrl: '', apkName: '',
+      apkSize: 0, apkSha256: '', source: 'version-local-hors-ligne'
     };
   }
   async function fetchVersionManifest() {
     try {
       const res = await fetch('https://api.github.com/repos/yousseftuto14/the-black-beast/releases/latest', { cache: 'no-store' });
-      if (!res.ok) {
-        // Quota API epuise : la source de verite publique reste raw version.json.
-        try {
-          const raw = await fetch('https://raw.githubusercontent.com/yousseftuto14/the-black-beast/main/mobile/www/version.json?x=' + Date.now(), { cache: 'no-store' });
-          if (raw.ok) return manifestFromVersionFile(await raw.json());
-        } catch (e) {}
-        // Aucun reseau : on affiche la version locale VERIFIEE, sans pretexte de comparaison distante.
-        return manifestFromVersionFile(state.config, 'version-local-hors-ligne');
-      }
+      if (!res.ok) return offlineManifest();
       const rel = await res.json();
+      if (!rel || typeof rel !== 'object') return offlineManifest();
       const tag = String(rel.tag_name || '');
       const m = tag.match(/v?(\d+)\.(\d+)\.(\d+)(?:-b(\d+))?/);
-      if (!m) return null;
-      // Une release sans asset APK n'est pas installable : on l'ignore sans ouvrir le panneau.
-      const assets = rel.assets || [];
-      const apk = assets.find(a => /\.apk$/i.test(a.name || '') && a.browser_download_url);
-      if (!apk) return null;
+      if (!m) return offlineManifest();
+      // Seule une release GitHub avec un VRAI asset APK est comparable : pas de raw version.json,
+      // pas de comparaison distante contre distante (règle de source unique).
+      const assets = Array.isArray(rel.assets) ? rel.assets : [];
+      const apk = assets.find(a => a && /\.apk$/i.test(String(a.name || '')) && a.browser_download_url);
+      if (!apk) return offlineManifest();
       const digest = String(apk.digest || '');
       return {
         version: m[1] + '.' + m[2] + '.' + m[3],
-        build: m[4] || '0',
+        build: Number(m[4] || 0),
         tag: tag,
         noticeId: tag,
         releaseUrl: rel.html_url || ('https://github.com/yousseftuto14/the-black-beast/releases/tag/' + tag),
-        apkUrl: apk.browser_download_url,
-        apkName: apk.name,
+        apkUrl: String(apk.browser_download_url),
+        apkName: String(apk.name || ('TheGoldenBeast-' + tag + '.apk')),
         apkSize: Number(apk.size || 0),
-        apkSha256: digest.startsWith('sha256:') ? digest.slice(7).toLowerCase() : '',
+        apkSha256: digest.replace(/^sha256:/i, '').toLowerCase(),
         source: 'github'
       };
-    } catch (e) { return manifestFromVersionFile(state.config, 'version-local-hors-ligne'); }
+    } catch (e) { return offlineManifest(); }
   }
   // Une seule vérification de version, avec garde anti-chevauchement.
   // reasons : boot | periodic | focus | reconnect | manual | reset
@@ -597,35 +597,41 @@
     state.versionCheckInFlight = (async () => {
       try {
         const manifest = await fetchVersionManifest();
-        state.latestManifest = manifest;
+        // Seule une release GitHub avec asset APK alimente le panneau et l'installation.
+        const online = !!(manifest && manifest.source === 'github' && manifest.apkUrl);
+        state.latestManifest = online ? manifest : null;
         if (!manifest) {
           try { refreshAboutUpdateStatus(null); } catch (e) {}
           return null;
         }
         const remote = String(manifest.version || '');
-        const installed = state.installedVersion || state.config.version || '';
+        const installed = String(state.installedVersion || state.config.version || '');
         const rb = Number(manifest.build || 0);
-        const newer = isNewerVersion(remote, installed) ||
-          (remote === installed && rb > Number(state.installedBuild || 0));
+        // Comparaison INSTALLÉE (BuildConfig/natif) contre la dernière release GitHub,
+        // jamais contre une autre version distante. Hors ligne => jamais « nouvelle version ».
+        const newer = online && (isNewerVersion(remote, installed) ||
+          (remote === installed && rb > Number(state.installedBuild || state.config.build || 0)));
         const notice = String(manifest.noticeId || '');
         const seenVersion = localStorage.getItem('cr_seen_version') || '';
         const seenNotice = localStorage.getItem('cr_seen_notice') || '';
-        const changed = !!options.force || !seenVersion || !seenNotice ||
-          (!!remote && remote !== seenVersion) || (!!notice && notice !== seenNotice);
+        const changed = newer && (!!options.force || !seenVersion || !seenNotice ||
+          (!!remote && remote !== seenVersion) || (!!notice && notice !== seenNotice));
         showUpdateNotice(manifest, !!newer);
         try { refreshAboutUpdateStatus(manifest); } catch (e) {}
-        localStorage.setItem('cr_seen_version', remote);
-        localStorage.setItem('cr_seen_notice', notice);
+        if (newer) {
+          localStorage.setItem('cr_seen_version', remote);
+          localStorage.setItem('cr_seen_notice', notice);
+        }
         if (reason === 'boot' && newer && window.AndroidBridge) {
           showUpdateCta();
           const panel = $('#update-panel');
           if (panel) showUpdatePanel();
         }
-        if (changed && newer) {
+        if (changed) {
           if (options.showCta !== false) showUpdateCta();
           if (options.autoRefresh !== false) startUpdateRefresh();
         }
-        return { manifest, changed, newer };
+        return { manifest, changed, newer, offline: !online };
       } catch (e) {
         /* hors ligne : le prochain contrôle réessaiera */
         return null;
@@ -640,10 +646,12 @@
   // Panneau de mise à jour : une action claire, états explicites, fallback propre (règles 131/133).
   let updateTimer = null;
   let updateInstallBusy = false;
+  let updateLastFocus = null;
   function clearUpdateBadge() {
     try { if (navigator && typeof navigator.clearAppBadge === 'function') navigator.clearAppBadge(); } catch (e) {}
   }
   function showUpdatePanel() {
+    updateLastFocus = document.activeElement || null;
     const panel = $('#update-panel');
     if (panel) panel.classList.remove('hidden');
     const bd = $('#update-backdrop');
@@ -651,6 +659,8 @@
   }
   function closeUpdatePanel() {
     clearUpdateBadge();
+    const backdrop = $('#update-backdrop');
+    if (backdrop) backdrop.classList.add('hidden');
     var lb = $('#btn-update-left'); if (lb) lb.classList.add('hidden');
     const panel = $('#update-panel');
     if (panel) panel.classList.add('hidden');
@@ -665,16 +675,34 @@
     const bar = $('#up-bar'), count = $('#up-count');
     if (bar) bar.style.width = '0%';
     if (count) count.textContent = 'Nouvelle version détectée';
+    if (updateLastFocus && typeof updateLastFocus.focus === 'function') {
+      try { updateLastFocus.focus(); } catch (e) {}
+    }
+    updateLastFocus = null;
+  }
+  const updateBackdrop = $('#update-backdrop');
+  if (updateBackdrop && !updateBackdrop.dataset.wired) {
+    updateBackdrop.dataset.wired = '1';
+    updateBackdrop.addEventListener('click', closeUpdatePanel);
   }
   function setUpdState(text, pct) {
     const count = $('#up-count'), bar = $('#up-bar');
     if (count) count.textContent = text;
     if (bar) bar.style.width = Math.max(0, Math.min(100, Number(pct) || 0)) + '%';
   }
-  function apkUrl() { return (state.config && state.config.apkUrl) || 'https://github.com/yousseftuto14/the-black-beast/releases/download/v2.3.7-b118/TheGoldenBeast-v2.3.7-b118.apk'; }
+  function apkUrl() { return (state.config && state.config.apkUrl) || 'https://github.com/yousseftuto14/the-black-beast/releases/download/v2.3.9-b120/TheGoldenBeast-v2.3.9-b120.apk'; }
   function githubReleasesUrl() { return 'https://github.com/yousseftuto14/the-black-beast/releases/latest'; }
   function releaseUrl() { return (state.latestManifest && state.latestManifest.releaseUrl) || githubReleasesUrl(); }
-  function siteDownloadsUrl() { return (state.config && state.config.siteTelechargements) || 'https://yousseftuto14.github.io/golden-beast-downloads.html'; }
+  // Option 2 : TOUJOURS la page github.io du site, jamais un lien brut GitHub.
+  function siteDownloadsUrl() {
+    const fallback = 'https://yousseftuto14.github.io/golden-beast-downloads.html';
+    const configured = (state.config && state.config.siteTelechargements) || '';
+    try {
+      const u = new URL(String(configured), location.href);
+      if (u.protocol === 'https:' && /(^|\.)github\.io$/i.test(u.hostname)) return u.href;
+    } catch (e) {}
+    return fallback;
+  }
   function openExternalUrl(url) {
     if (window.AndroidBridge && typeof native === 'function') {
       try {
@@ -722,6 +750,20 @@
     }
     return false;
   }
+  // Vrai uniquement si une release GitHub récente avec asset APK est disponible.
+  function isUpdateAvailable() {
+    const m = state.latestManifest;
+    if (!m || m.source !== 'github' || !m.apkUrl) return false;
+    const installed = String(state.installedVersion || state.config.version || '');
+    const remote = String(m.version || '');
+    return isNewerVersion(remote, installed) ||
+      (remote === installed && Number(m.build || 0) > Number(state.installedBuild || state.config.build || 0));
+  }
+  function setChoicesEnabled(enabled) {
+    ['#about-update-direct', '#about-update-github'].forEach(sel => {
+      const b = $(sel); if (b) b.disabled = !enabled;
+    });
+  }
   function setAboutUpdateStatus(text, note, pct) {
     const el = $('#about-update-status'); if (el) el.textContent = text;
     const n = $('#about-update-note'); if (n && note) n.textContent = note;
@@ -733,11 +775,13 @@
     const err = $('#about-update-error');
     const pct = $('#about-update-percent');
     const bar = $('#about-update-progress');
+    // État par défaut : aucune option cliquable tant qu'une vraie version n'est pas détectée.
+    setChoicesEnabled(false);
     if (options) options.classList.add('hidden');
     if (err) { err.textContent = ''; err.classList.add('hidden'); }
     if (bar) bar.style.width = '0%';
     if (pct) pct.textContent = '0 %';
-    const installed = state.installedVersion || state.config.version || '';
+    const installed = String(state.installedVersion || state.config.version || '');
     const installedBuild = Number(state.installedBuild || state.config.build || 0);
     if (!manifest || !manifest.version) {
       return setAboutUpdateStatus('Version installée : v' + installed + '.', 'Vérification GitHub indisponible — réessayez avec le bouton ci-dessus.', 0);
@@ -747,18 +791,19 @@
     }
     const remote = String(manifest.version);
     const rb = Number(manifest.build || 0);
-    const label = 'v' + (manifest.tag || (remote + (rb ? '-b' + rb : '')));
-    const newer = isNewerVersion(remote, installed) ||
-      (remote === installed && rb > installedBuild);
+    const label = String(manifest.tag || (remote + (rb ? '-b' + rb : ''))).replace(/^v/i, '');
+    const newer = isUpdateAvailable();
     if (newer) {
       const size = manifest.apkSize ? ' · ' + Math.round(manifest.apkSize / 1048576) + ' Mo' : '';
       const av = $('#about-update-available');
-      if (av) av.textContent = 'Version disponible : ' + label + size + ' (installée v' + installed + ').';
+      if (av) av.textContent = 'Version disponible : v' + label + size + ' (installée v' + installed + (installedBuild ? ', build ' + installedBuild : '') + ').';
       if (options) options.classList.remove('hidden');
-      return setAboutUpdateStatus('Nouvelle version disponible : ' + label + '.', 'Choisissez l’une des deux options ci-dessous.', 100);
+      setChoicesEnabled(true);
+      return setAboutUpdateStatus('Nouvelle version disponible : v' + label + '.', 'Choisissez l’une des deux options ci-dessous.', 100);
     }
-    return setAboutUpdateStatus('À jour — v' + installed + (installedBuild ? ' (build ' + installedBuild + ')' : '') + '.', 'Dernière release stable GitHub : ' + label + '.', 0);
+    return setAboutUpdateStatus('À jour — v' + installed + (installedBuild ? ' (build ' + installedBuild + ')' : '') + '.', 'Dernière release stable GitHub : v' + label + '.', 0);
   }
+  setChoicesEnabled(false);
   const btnCheckUpdates = $('#btn-check-updates');
   if (btnCheckUpdates) btnCheckUpdates.addEventListener('click', async () => {
     if (btnCheckUpdates.disabled) return;
@@ -773,12 +818,13 @@
         setAboutUpdateStatus('Vérification impossible.', 'GitHub est injoignable ou aucune release avec APK n’est publiée.', 0);
         toast('Vérification impossible.');
       } else if (manifest.source === 'version-local-hors-ligne') {
-        toast('Hors ligne : version locale vérifiée v' + (state.installedVersion || state.config.version) + '.');
+        const b = Number(state.installedBuild || state.config.build || 0);
+        toast('Hors ligne : version locale vérifiée v' + (state.installedVersion || state.config.version) + (b ? ' (build ' + b + ')' : '') + '.');
       } else if (res.newer) {
         toast('Nouvelle version disponible : ' + (manifest.tag || manifest.version) + '.');
         try { if (window.CRSound && CRSound.updateDone) CRSound.updateDone(); } catch (e) {}
       } else {
-        toast('Tu es à jour — v' + (state.installedVersion || state.config.version) + '.');
+        toast('À jour — v' + (state.installedVersion || state.config.version) + '.');
       }
     } catch (e) {
       setAboutUpdateStatus('Vérification impossible.', 'Vérifiez la connexion puis réessayez.', 0);
@@ -789,7 +835,7 @@
   });
 
   function showUpdateCta() {
-    const label = (state.latestManifest && (state.latestManifest.tag || state.latestManifest.version)) || state.config.version;
+    const label = String((state.latestManifest && (state.latestManifest.tag || state.latestManifest.version)) || state.config.version || '').replace(/^v/i, '');
     const pv = $('#update-panel-version');
     if (pv) pv.textContent = label ? '— v' + label : '';
     const apply = $('#up-apply');
@@ -823,14 +869,17 @@
     if (ab) ab.style.width = value + '%';
     if (ap) ap.textContent = value + ' %';
   }
-  // Installation en direct : tout se passe dans l'application, sans repli automatique vers le site.
+  // Installation en direct 0 → 100 % : pont natif uniquement, aucun repli automatique
+  // vers le site en cas d'erreur (l'option 2 reste un choix manuel de l'utilisateur).
   async function startDirectUpdate(opts) {
     if (updateInstallBusy) return false;
-    if (!window.AndroidBridge) {
-      const url = (state.latestManifest && state.latestManifest.apkUrl) || apkUrl();
-      setDirectUpdateMessage('Mode navigateur : lien APK ouvert.', false);
-      openExternalUrl(url);
-      return true;
+    if (!isUpdateAvailable()) {
+      setDirectUpdateMessage('Aucune nouvelle version disponible pour une installation directe.', true);
+      return false;
+    }
+    if (!window.AndroidBridge || typeof window.AndroidBridge.call !== 'function') {
+      setDirectUpdateMessage('Installation directe indisponible hors application Android — utilisez l’option 2 (site github.io).', true);
+      return false;
     }
     updateInstallBusy = true;
     const apply = $('#up-apply');
@@ -838,67 +887,80 @@
     if (apply) { apply.disabled = true; apply.textContent = 'Installation en cours…'; }
     if (direct) direct.disabled = true;
     setDirectProgress(0, 'Préparation de l’installation directe…');
+    let timer = null;
     try {
+      const manifest = state.latestManifest;
       const perm = native('ensureUnknownSources', {}) || {};
       if (perm.error) throw new Error(perm.error);
       if (perm.granted === false) {
         setDirectUpdateMessage('Autorisez « Installer des applications inconnues » dans les réglages, puis relancez.', true);
         return false;
       }
-      let manifest = state.latestManifest;
-      if (!manifest) manifest = await fetchVersionManifest();
-      state.latestManifest = manifest;
-      if (!manifest || !manifest.apkUrl) throw new Error('Aucun APK disponible dans la dernière release GitHub.');
-      setDirectUpdateMessage('Téléchargement de ' + manifest.apkName + '…', false);
+      setDirectUpdateMessage('Téléchargement de ' + (manifest.apkName || 'APK') + '…', false);
       const r = native('downloadUpdate', {
         url: manifest.apkUrl,
         fileName: manifest.apkName || ('TheGoldenBeast-' + (manifest.tag || 'update') + '.apk'),
-        sha256: manifest.apkSha256 || '',
+        sha256: String(manifest.apkSha256 || ''),
         size: Number(manifest.apkSize || 0)
       });
       if (!r || r.error) throw new Error((r && r.error) || 'Téléchargement indisponible.');
       const started = Date.now();
       const result = await new Promise(resolve => {
-        const timer = setInterval(() => {
-          const s = native('downloadStatus', {}) || {};
-          let pct = 0;
-          if (Number(s.total) > 0) pct = Math.round((Number(s.done || 0) / Number(s.total)) * 100);
-          setDirectProgress(pct, 'Téléchargement ' + pct + ' %');
-          if (Number(s.status) === 2) {
-            clearInterval(timer);
-            setDirectProgress(100, 'Vérification SHA-256 puis installation…');
-            const ins = native('installUpdate', {}) || {};
-            if (ins.error || ins.reason === 'permission') {
-              const msg = ins.reason === 'permission'
-                ? 'Autorisation « sources inconnues » requise : réglages ouverts, relancez l’installation.'
-                : ('Installation refusée : ' + ins.error);
-              setDirectUpdateMessage(msg, true);
-              resolve(false);
-            } else {
-              setDirectProgress(100, 'Installation lancée');
-              try { if (window.CRSound && CRSound.updateDone) CRSound.updateDone(); } catch (e) {}
-              toast('Installation lancée dans l’application.');
-              resolve(true);
+        let settled = false;
+        const finish = ok => {
+          if (settled) return;
+          settled = true;
+          if (timer) { clearInterval(timer); timer = null; }
+          resolve(ok);
+        };
+        timer = setInterval(() => {
+          try {
+            const s = native('downloadStatus', {}) || {};
+            // Pourcentage réel octets téléchargés / octets totaux (compatibilité anciens champs).
+            const total = Number(s.bytesTotal != null ? s.bytesTotal : s.total);
+            const doneBytes = Number(s.bytesDownloaded != null ? s.bytesDownloaded : s.done);
+            let pct = total > 0 && isFinite(doneBytes) ? Math.round((doneBytes / total) * 100) : 0;
+            if (!isFinite(pct)) pct = 0;
+            pct = Math.max(0, Math.min(100, pct));
+            setDirectProgress(pct, 'Téléchargement ' + pct + ' %');
+            const status = Number(s.status);
+            if (status === 2) {
+              setDirectProgress(100, 'Vérification SHA-256 puis installation…');
+              const ins = native('installUpdate', {}) || {};
+              if (ins.error || ins.reason === 'permission') {
+                const msg = ins.reason === 'permission'
+                  ? 'Autorisation « sources inconnues » requise : réglages ouverts, relancez l’installation.'
+                  : ('Installation refusée : ' + ins.error);
+                setDirectUpdateMessage(msg, true);
+                finish(false);
+              } else {
+                setDirectProgress(100, 'Installation lancée');
+                try { if (window.CRSound && CRSound.updateDone) CRSound.updateDone(); } catch (e) {}
+                toast('Installation lancée dans l’application.');
+                finish(true);
+              }
+            } else if (status === -1) {
+              setDirectUpdateMessage('Échec du téléchargement (' + (s.error || 'erreur réseau') + '). Choisissez manuellement l’option 2 si besoin.', true);
+              finish(false);
+            } else if (Date.now() - started > 120000) {
+              setDirectUpdateMessage('Téléchargement trop long. Choisissez manuellement l’option 2 si besoin.', true);
+              finish(false);
             }
-          } else if (Number(s.status) === -1) {
-            clearInterval(timer);
-            setDirectUpdateMessage('Échec du téléchargement (' + (s.error || 'erreur réseau') + '). Utilisez l’option 2.', true);
-            resolve(false);
-          } else if (Date.now() - started > 120000) {
-            clearInterval(timer);
-            setDirectUpdateMessage('Téléchargement trop long. Utilisez l’option 2.', true);
-            resolve(false);
+          } catch (err) {
+            setDirectUpdateMessage('Suivi du téléchargement interrompu : ' + (err && err.message ? err.message : err), true);
+            finish(false);
           }
         }, 500);
       });
       return result;
     } catch (e) {
-      setDirectUpdateMessage('Installation directe impossible : ' + (e && e.message ? e.message : e) + '. Utilisez l’option 2.', true);
+      setDirectUpdateMessage('Installation directe impossible : ' + (e && e.message ? e.message : e) + '. Choisissez manuellement l’option 2 si besoin.', true);
       return false;
     } finally {
+      if (timer) { clearInterval(timer); timer = null; }
       updateInstallBusy = false;
       if (apply) { apply.disabled = false; apply.textContent = '✨ Réinstaller la mise à jour'; }
-      if (direct) direct.disabled = false;
+      setChoicesEnabled(isUpdateAvailable());
     }
   }
   async function startNativeUpdate() { return startDirectUpdate({ panel: true }); }
@@ -907,7 +969,10 @@
   if (upClose) upClose.addEventListener('click', closeUpdatePanel);
 
   const upApply = $('#up-apply');
-  if (upApply) upApply.addEventListener('click', async () => { await startNativeUpdate(); });
+  if (upApply) upApply.addEventListener('click', async () => {
+    if (!isUpdateAvailable()) { toast('Aucune nouvelle version disponible.'); return; }
+    await startNativeUpdate();
+  });
   const upNow = $('#up-now');
   if (upNow) upNow.addEventListener('click', () => {
     setUpdState('Lien APK ouvert dans le navigateur', 100);
@@ -931,10 +996,13 @@
   });
   const aboutUpdateDirect = $('#about-update-direct');
   if (aboutUpdateDirect) aboutUpdateDirect.addEventListener('click', async () => {
+    if (!isUpdateAvailable()) { toast('Aucune nouvelle version disponible.'); return; }
     await startDirectUpdate({ about: true });
   });
   const aboutUpdateGithub = $('#about-update-github');
   if (aboutUpdateGithub) aboutUpdateGithub.addEventListener('click', () => {
+    if (!isUpdateAvailable()) { toast('Aucune nouvelle version disponible.'); return; }
+    // Option 2 : page github.io du site, jamais un lien brut GitHub.
     openExternalUrl(siteDownloadsUrl());
     toast('Ouverture de github.io : téléchargez l’APK ou accédez à GitHub depuis le site.');
   });
@@ -2570,14 +2638,14 @@
     if (btn) btn.classList.add('spin');
     try {
       const result = await checkVersion('manual', { autoRefresh: false });
-      if (!result) throw new Error('Serveur indisponible');
+      if (!result) throw new Error('GitHub indisponible');
       checkMaintenance();
-      if (result.changed) {
-        startUpdateRefresh();
-        toast('Mise à jour en cours…');
+      if (result.newer) {
+        try { showUpdateCta(); } catch (e) {}
+        toast('Nouvelle version disponible — options dans À propos.');
       } else {
         poll();
-        toast('✅ Tout est à jour.');
+        toast('✅ À jour — aucune nouvelle version.');
       }
     } catch (e) {
       toast('Actualisation impossible : ' + e.message);
@@ -3876,8 +3944,15 @@
     } catch (e) { toast(e.message); }
   });
   var __bell = $('#btn-updates'); if (__bell) __bell.addEventListener('click', () => {
-    var __un = $('#update-notice'); if (__un) __un.classList.toggle('hidden');
+    var __un = $('#update-notice');
     const badge = $('#update-count');
+    // Aucun bandeau « Nouveautés » quand l'application est à jour.
+    if (!isUpdateAvailable()) {
+      if (__un) __un.classList.add('hidden');
+      if (badge) badge.classList.add('hidden');
+      return;
+    }
+    if (__un) __un.classList.toggle('hidden');
     if (badge) badge.classList.add('hidden');
   });
   const updateOverlay = $('#update-overlay');
@@ -4676,10 +4751,11 @@
   const cmdVersionCheck = $('#cmd-version-check');
   if (cmdVersionCheck) cmdVersionCheck.addEventListener('click', async () => {
     const result = await checkVersion('manual', { autoRefresh: false });
-    if (!result) { cmdResult('Serveur indisponible'); toast('Serveur indisponible'); return; }
-    const v = 'v' + String(result.manifest.version || '');
-    if (result.changed) cmdResult('Nouvelle version détectée : ' + v);
-    else { cmdResult('Tout est à jour — ' + v); toast('Tout est à jour — ' + v); }
+    if (!result) { cmdResult('GitHub indisponible'); toast('GitHub indisponible'); return; }
+    const v = 'v' + String(result.manifest.version || '') +
+      (result.manifest.build ? ' (build ' + Number(result.manifest.build) + ')' : '');
+    if (result.newer) cmdResult('Nouvelle version détectée : ' + v);
+    else { cmdResult('À jour — ' + v); toast('À jour — ' + v); }
   });
   const cmdAlertReset = $('#cmd-alert-reset');
   if (cmdAlertReset) cmdAlertReset.addEventListener('click', async () => {

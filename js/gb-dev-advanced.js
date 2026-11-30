@@ -129,7 +129,7 @@
         '</span>',
       '</header>',
       '<div class="gb-dev-adv gbadv-body">',
-        '<p class="gb-dev-adv gbadv-intro">Outils réservés au développeur. Tout reste sur cet appareil : aucun fichier n’est modifié et aucune donnée n’est envoyée.</p>',
+        '<p class="gb-dev-adv gbadv-intro">Outils réservés au développeur. Tout reste sur cet appareil : aucun fichier n’est modifié et aucune donnée n’est envoyée. Aucun jeton ni secret n’est saisi ici : les outils utilisent uniquement la session locale déjà établie.</p>',
 
         '<details class="gb-dev-adv gbadv-section" open>',
           '<summary>🎯 Sélection, curseur et grille</summary>',
@@ -192,7 +192,7 @@
         '<details class="gb-dev-adv gbadv-section">',
           '<summary>🛡️ Console IP développeur</summary>',
           '<div class="gb-dev-adv gbadv-sec-body">',
-            '<p class="gb-dev-adv gbadv-note">Interroge uniquement /api/online/dev/state avec votre jeton. Aucune adresse IP n’est affichée hors du mode développeur.</p>',
+            '<p class="gb-dev-adv gbadv-note">Interroge uniquement l’état en ligne réservé au développeur. Aucun jeton n’est affiché ni demandé dans ce panneau, et aucune adresse IP n’est visible hors du mode développeur.</p>',
             '<div class="gb-dev-adv gbadv-row">',
               '<button type="button" class="gb-dev-adv gbadv-btn" data-act="ip-run">Lire l’état en ligne</button>',
               '<button type="button" class="gb-dev-adv gbadv-btn" data-act="ip-export">Copier l’export</button>',
@@ -236,6 +236,7 @@
   root.className = 'gb-dev-adv gbadv-root hidden';
   root.innerHTML = HTML;
   d.body.appendChild(root);
+  root.setAttribute('aria-hidden', 'true');
 
   var panel = $('#gbadv-panel', root);
   var backdrop = $('#gbadv-backdrop', root);
@@ -252,12 +253,25 @@
   if (host && host.insertBefore) host.insertBefore(launch, host.firstChild);
   else d.body.appendChild(launch);
 
-  /* ---------- Ouverture / fermeture garanties ---------- */
+  /* ---------- Ouverture / fermeture garanties (Échap, fond, focus) ---------- */
+  var lastFocus = null;
   function openPanel() {
     if (!devGate()) { toast('Mode développeur requis.'); return; }
+    lastFocus = d.activeElement || null;
     root.classList.remove('hidden');
+    root.setAttribute('aria-hidden', 'false');
+    var cb = $('#gbadv-close', panel || root);
+    if (cb && typeof cb.focus === 'function') cb.focus();
   }
-  function closePanel() { root.classList.add('hidden'); }
+  function closePanel() {
+    if (root.classList.contains('hidden')) return;
+    root.classList.add('hidden');
+    root.setAttribute('aria-hidden', 'true');
+    if (lastFocus && typeof lastFocus.focus === 'function' && d.contains(lastFocus)) {
+      lastFocus.focus();
+    }
+    lastFocus = null;
+  }
   launch.addEventListener('click', function (e) {
     stopEvent(e);
     if (root.classList.contains('hidden')) openPanel(); else closePanel();
@@ -816,8 +830,10 @@
       if (/^[a-z][a-z0-9+.-]*:/i.test(u) || /^\/\//.test(u)) external.push(u);
       else local++;
     });
-    var routes = ['/', '/the-golden-beast-site-v2/', '/admin/', '/api/version', '/api/online/dev/state', 'https://github.com/yousseftuto14/the-black-beast/releases/download/v2.3.7-b118/TheGoldenBeast-v2.3.7-b118.apk'];
-    var okRoutes = routes.filter(function (p) { return p.charAt(0) === '/' && p.charAt(1) !== '/'; }).length;
+    var routes = ['./', '../admin/', '/api/version', '/api/online/dev/state'];
+    var okRoutes = routes.filter(function (p) {
+      return p === './' || p.indexOf('../') === 0 || (p.charAt(0) === '/' && p.charAt(1) !== '/');
+    }).length;
     state.utf8 = 'Encodage ' + enc + ' · langue ' + lang + ' · ' + local + ' ressource(s) locale(s) · ' +
       external.length + ' externe(s) · ' + okRoutes + '/' + routes.length + ' route(s) locales cohérentes';
     out.innerHTML = '<span class="gb-dev-adv gbadv-pill ' + (enc.toUpperCase() === 'UTF-8' && !external.length ? 'good' : 'bad') + '">' +
