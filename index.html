@@ -8,8 +8,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Golden Beast">
-  <link rel="apple-touch-icon" href="/the-golden-beast-site-v2/assets/icon-192.png">
-  <link rel="manifest" href="/the-golden-beast-site-v2/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
   <title>The Golden Beast — Clash Royale API</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -560,8 +560,8 @@
           <button class="quick" data-go="analyze"><span>🔍</span>Audit du deck</button>
           <button class="quick" data-go="decks"><span>🧠</span>Decks IA</button>
           <button class="quick" data-go="online"><span>👥</span>Membres</button>
-          <a class="quick" href="/the-golden-beast-site-v2/install/"><span>🤖</span>Installer</a>
-          <a class="quick" href="/the-golden-beast-site-v2/iphone/"><span>📲</span>iPhone</a>
+          <a class="quick" href="install/"><span>🤖</span>Installer</a>
+          <a class="quick" href="iphone/"><span>📲</span>iPhone</a>
           <button class="quick" data-go="about"><span>⭐</span>À propos</button>
         </div>
       </section>
@@ -953,16 +953,33 @@
           <p>Choisissez vos cartes, découvrez les synergies et jouez avec les stratégies les plus fiables.</p>
         </div>
 
+        <div class="card about-card" data-no-i18n id="about-features-reintegrated">
+          <div class="section-title">FONCTIONS RÉINTÉGRÉES</div>
+          <p>L’application locale et autonome conserve tous les outils réintégrés : aucune connexion à un serveur externe n’est nécessaire.</p>
+          <ul style="margin:8px 0;padding-left:18px;line-height:1.6">
+            <li style="margin-bottom:8px"><b>🧠 Decks &amp; stratégies</b> — génération IA, verrouillage de cartes, lots de 5 decks et huit archétypes, avec analyse, comparateur et notes locales. <button type="button" class="btn tiny outline" data-go="decks">Ouvrir les decks</button></li>
+            <li style="margin-bottom:8px"><b>⚔️ Arènes &amp; tournois</b> — annonces de tournois gratuits, finder du tournoi spécial Blackbeast et arènes 1v1 / 2v2 avec arbre et inscriptions locales. <button type="button" class="btn tiny outline" data-go="arena">Ouvrir les arènes</button> <button type="button" class="btn tiny outline" data-go="tournaments">Voir les tournois</button></li>
+            <li style="margin-bottom:8px"><b>💬 Communauté</b> — membres connectés, messagerie par canaux (#partage-decks, #tournois-gratuits) et annonces conservées sur l’appareil. <button type="button" class="btn tiny outline" data-go="online">Ouvrir la communauté</button></li>
+            <li style="margin-bottom:8px"><b>👑 Profil &amp; clan</b> — analyse de compte, comparaison de profils, suivi des cartes et gestion du clan, le tout en local. <button type="button" class="btn tiny outline" data-go="analyze">Ouvrir le profil</button></li>
+          </ul>
+          <p class="about-update-note">Ces écrans sont embarqués dans l’application installable ; ce site statique en présente le contenu et les liens d’installation (version 2.3.9, build 120).</p>
+        </div>
         <div class="card about-card about-update-card" data-no-i18n>
-          <div class="section-title">MISES À JOUR AUTOMATIQUES</div>
-          <div class="about-update-row"><span class="about-update-icon">⬆️</span><span id="about-update-status">Vérification de la version installée…</span></div>
-          <div class="up-track"><i id="about-update-bar"></i></div>
-          <div class="about-update-note" id="about-update-note">Option 1 : installation directe dans l’application. Option 2 : téléchargements sur github.io (accès GitHub inclus).</div>
+          <div class="section-title">ÉTAT DE LA VERSION</div>
+          <div class="about-update-row" role="status" aria-live="polite" aria-atomic="true">
+            <span class="about-update-icon" aria-hidden="true">🛡️</span>
+            <span class="about-update-state-label" aria-hidden="true">STATUT</span>
+            <span id="about-update-status">Vérification de la version installée…</span>
+            <span id="update-count" class="about-update-count hidden" aria-hidden="true"></span>
+          </div>
+          <div class="up-track" aria-hidden="true"><i id="about-update-bar"></i></div>
+          <div class="about-update-note" id="about-update-note">Si une version plus récente existe, deux options s’offrent à vous : installation directe dans l’application, ou téléchargement depuis mon site (accès GitHub inclus).</div>
         </div>
 
         <div class="card about-card about-check-card" data-no-i18n>
           <div class="section-title">RECHERCHER MANUELLEMENT</div>
-          <button class="btn primary wide about-check-btn" id="btn-check-updates">Vérifier les mises à jour</button>
+          <button type="button" class="btn primary wide about-check-btn" id="btn-check-updates">Vérifier les mises à jour</button>
+          <div class="about-update-note">Appuyez pour comparer la version installée avec la dernière release GitHub.</div>
         </div>
 
         <div class="card about-card suggestions-card" id="suggestions-card">
@@ -985,25 +1002,35 @@
             <div class="qr-item">
               <b>🍎 iPhone — PWA</b>
               <img src="assets/qr-iphone.png" alt="QR code installation iPhone" class="about-qr">
-              <a class="btn tiny outline" href="/the-golden-beast-site-v2/iphone/">Guide iPhone</a>
+              <a class="btn tiny outline" href="iphone/">Guide iPhone</a>
               <button class="btn tiny outline" id="about-ios-github">📄 Voir sur mon site</button>
             </div>
           </div>
           <button class="btn tiny outline" id="btn-ios-install">📲 Voir les étapes d'installation</button>
-          <a class="btn tiny outline" href="/the-golden-beast-site-v2/install/">🧾 Page d'installation complète</a>
+          <a class="btn tiny outline" href="install/">🧾 Page d'installation complète</a>
         </div>
 
         <div class="card about-card" data-no-i18n><div class="section-title">RAPPORT DE DEPLOIEMENT</div><p>Rapport verifie des versions, de la release et du site : <a href="https://yousseftuto14.github.io/rapport-deploiement.html" target="_blank" rel="noopener">ouvrir le rapport</a> · <a href="https://yousseftuto14.github.io/guide-publication.html" target="_blank" rel="noopener">guide de publication</a>.</p></div>
 
         <div class="card about-card about-update-options hidden" id="about-update-options" data-no-i18n>
-          <div class="section-title">MISE À JOUR DISPONIBLE</div>
-          <div class="about-update-available" id="about-update-available"></div>
-          <div class="about-update-actions">
-            <button class="btn primary wide" id="about-update-direct">📥 Option 1 — Installation en direct <span id="about-update-percent">0 %</span></button>
-            <button class="btn outline wide" id="about-update-github">📄 Option 2 — Via mon site github.io</button>
+          <div class="section-title">NOUVELLE VERSION DISPONIBLE</div>
+          <div class="about-update-available" id="about-update-available" role="status" aria-live="polite"></div>
+          <div class="about-update-choices">
+            <button type="button" class="btn primary about-update-choice about-update-choice-direct" id="about-update-direct">
+              <span class="about-update-choice-title">📥 Installation en direct</span>
+              <span class="about-update-percent" id="about-update-percent" aria-live="polite">0 %</span>
+            </button>
+            <button type="button" class="btn outline about-update-choice about-update-choice-site" id="about-update-github">
+              <span class="about-update-choice-title">📄 Via mon site / GitHub</span>
+              <span class="about-update-choice-hint">APK ou lien GitHub</span>
+            </button>
+            <div class="about-update-progress-wrap">
+              <div class="up-track about-update-progress-track" role="progressbar" aria-label="Progression de l’installation directe" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <i id="about-update-progress"></i>
+              </div>
+            </div>
           </div>
-          <div class="up-track about-update-progress"><i id="about-update-progress"></i></div>
-          <div class="about-update-note" id="about-update-error" role="status"></div>
+          <div class="about-update-note about-update-error" id="about-update-error" role="alert" aria-live="assertive"></div>
         </div>
 
         <div class="card about-card">
@@ -1028,7 +1055,7 @@
           <span class="seal-title">THE GOLDEN BEAST</span>
           <span class="seal-crown"><svg class="crown-svg"><use href="#crown-symbol"></use></svg></span>
           <p id="about-version">Version 1.0.0</p>
-          <p><a href="/privacy/" target="_blank">Politique de confidentialité</a> · © 2026 The Golden Beast</p>
+          <p><a href="/the-golden-beast-site-v2/privacy/" target="_blank">Politique de confidentialité</a> · © 2026 The Golden Beast</p>
         </div>
 
         <div class="hidden" id="about-technical">

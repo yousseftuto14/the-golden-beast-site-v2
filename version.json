@@ -1,22 +1,135 @@
 {
-  "version": "2.3.7",
-  "build": 118,
+  "version": "2.3.9",
+  "build": 120,
   "maintenance": false,
   "maintenanceMessage": "",
   "serverUrl": "",
   "minSupportedVersion": "1.2.0",
-  "releaseNotes": "The Golden Beast 2.3.7 : site dedie GitHub Pages, sans Render ni maintenance.",
+  "releaseNotes": "The Golden Beast 2.3.9 : site dedie GitHub Pages, sans Render ni maintenance.",
   "suggestions": [
     "Tester l installation native",
     "Verifier le lien GitHub",
     "Controle automatique de l asset APK",
     "Verification SHA-256 native"
   ],
-  "noticeId": "2026-11-29-v2.3.7-b118",
-  "apkUrl": "https://github.com/yousseftuto14/the-black-beast/releases/download/v2.3.7-b118/TheGoldenBeast-v2.3.7-b118.apk",
-  "apkSha256": "23315b047081185cff0321887bfa11fd256360c9363baea79dbcef7b12b19675",
-  "apkTaille": 38794143,
+  "noticeId": "2026-11-30-v2.3.9-b120",
+  "apkUrl": "https://github.com/yousseftuto14/the-black-beast/releases/download/v2.3.9-b120/TheGoldenBeast-v2.3.9-b120.apk",
+  "apkSha256": "baa0dd58bb16d6bcc3a6fb1036ae42f87b2e601ab6ac0d2cb9a8f928468ac3ad",
+  "apkTaille": 51754533,
+  "apk": "TheGoldenBeast-v2.3.9-b120.apk",
   "siteTelechargements": "https://yousseftuto14.github.io/golden-beast-downloads.html",
   "siteDedie": "https://yousseftuto14.github.io/the-golden-beast-site-v2/",
-  "apk": "TheGoldenBeast-v2.3.7-b118.apk"
+  "historiqueInstallables": [
+    {
+      "version": "2.3.8",
+      "build": 119,
+      "tag": "v2.3.8-b119",
+      "fichier": "TheGoldenBeast-v2.3.8-b119.apk",
+      "url": "https://github.com/yousseftuto14/the-black-beast/releases/download/v2.3.8-b119/TheGoldenBeast-v2.3.8-b119.apk",
+      "sha256": "d4e895850cfb822eb81bed0fb7dc1f9eee59c8211f78a3aea4eccf95ce79ca35",
+      "taille": 47557973
+    },
+    {
+      "version": "2.3.7",
+      "build": 118,
+      "tag": "v2.3.7-b118",
+      "fichier": "TheGoldenBeast-v2.3.7-b118.apk",
+      "url": "https://github.com/yousseftuto14/the-black-beast/releases/download/v2.3.7-b118/TheGoldenBeast-v2.3.7-b118.apk",
+      "sha256": "23315b047081185cff0321887bfa11fd256360c9363baea79dbcef7b12b19675",
+      "taille": 38794143
+    },
+    {
+      "version": "2.3.6",
+      "build": 117,
+      "tag": "v2.3.6-b117",
+      "fichier": "TheGoldenBeast-v2.3.6-b117.apk",
+      "url": "https://github.com/yousseftuto14/the-black-beast/releases/download/v2.3.6-b117/TheGoldenBeast-v2.3.6-b117.apk",
+      "sha256": "f797d8ca1e2583b5bc86d53a9cf45e06fe21f4672c29dc6329be818055d56f08",
+      "taille": 38793924
+    },
+    {
+      "version": "2.3.5",
+      "build": 116,
+      "tag": "v2.3.5-b116",
+      "fichier": "TheGoldenBeast-v2.3.5-b116.apk",
+      "url": "https://github.com/yousseftuto14/the-black-beast/releases/download/v2.3.5-b116/TheGoldenBeast-v2.3.5-b116.apk",
+      "sha256": "e2e9003d03211274cf979b939e87a8d52a3ad547def5cdced806f705f3c505fa",
+      "taille": 38793792
+    },
+    {
+      "version": "2.3.4",
+      "build": 115,
+      "tag": "v2.3.4-b115",
+      "fichier": "TheGoldenBeast-v2.3.4-b115.apk",
+      "url": "https://github.com/yousseftuto14/the-black-beast/releases/download/v2.3.4-b115/TheGoldenBeast-v2.3.4-b115.apk",
+      "sha256": "6ac06fe9581020b67edc008435ab921d078ef4041e5d9ef391116d2c1885eeae",
+      "taille": 38793161
+    },
+    {
+      "version": "2.3.3",
+      "build": 114,
+      "tag": "v2.3.3-b114",
+      "fichier": "TheGoldenBeast-v2.3.3-b114.apk",
+      "url": "https://github.com/yousseftuto14/the-black-beast/releases/download/v2.3.3-b114/TheGoldenBeast-v2.3.3-b114.apk",
+      "sha256": "123fc9cc8c72a06d876cc8285e36a139c0147feaf7fe13b44dd0f8594ec050f0",
+      "taille": 38793030
+    },
+    {
+      "version": "2.3.2",
+      "build": 113,
+      "tag": "v2.3.2-b113",
+      "fichier": "TheGoldenBeast-v2.3.2-b113.apk",
+      "url": "https://github.com/yousseftuto14/the-black-beast/releases/download/v2.3.2-b113/TheGoldenBeast-v2.3.2-b113.apk",
+      "sha256": "54639369b3846c06f2e6f04eb3ca83c8688f8c6e4ae741e994ae48bf9cbfa328",
+      "taille": 38791760
+    },
+    {
+      "version": "2.2.23",
+      "build": 108,
+      "tag": "v2.2.23-b108",
+      "fichier": "TheGoldenBeast-v2.2.23-b108.apk",
+      "url": "https://github.com/yousseftuto14/the-black-beast/releases/download/v2.2.23-b108/TheGoldenBeast-v2.2.23-b108.apk",
+      "sha256": "b0b9598c591c2296602de9b451b28921c830a8d217e96c451734cc77afd6a3b5",
+      "taille": 38790398
+    },
+    {
+      "version": "2.2.22",
+      "build": 107,
+      "tag": "v2.2.22-b107",
+      "fichier": "TheGoldenBeast-v2.2.22-b107.apk",
+      "url": "https://github.com/yousseftuto14/the-black-beast/releases/download/v2.2.22-b107/TheGoldenBeast-v2.2.22-b107.apk"
+    }
+  ],
+  "precedenteInstallable": {
+    "version": "2.3.8",
+    "build": 119,
+    "tag": "v2.3.8-b119",
+    "fichier": "TheGoldenBeast-v2.3.8-b119.apk",
+    "url": "https://github.com/yousseftuto14/the-black-beast/releases/download/v2.3.8-b119/TheGoldenBeast-v2.3.8-b119.apk",
+    "sha256": "d4e895850cfb822eb81bed0fb7dc1f9eee59c8211f78a3aea4eccf95ce79ca35",
+    "taille": 47557973
+  },
+  "derniereInstallable": {
+    "version": "2.2.23",
+    "build": 108,
+    "tag": "v2.2.23-b108",
+    "fichier": "TheGoldenBeast-v2.2.23-b108.apk",
+    "url": "https://github.com/yousseftuto14/the-black-beast/releases/download/v2.2.23-b108/TheGoldenBeast-v2.2.23-b108.apk",
+    "sha256": "b0b9598c591c2296602de9b451b28921c830a8d217e96c451734cc77afd6a3b5",
+    "taille": 38790398
+  },
+  "ancienneInstallable": {
+    "version": "2.2.22",
+    "build": 107,
+    "tag": "v2.2.22-b107",
+    "fichier": "TheGoldenBeast-v2.2.22-b107.apk",
+    "url": "https://github.com/yousseftuto14/the-black-beast/releases/download/v2.2.22-b107/TheGoldenBeast-v2.2.22-b107.apk"
+  },
+  "versionsSansApk": [
+    "v2.2.24-b109",
+    "v2.2.25-b110",
+    "v2.3.0-b111",
+    "v2.3.1-b112",
+    "2.3.1 / 2.3.0 / 2.2.25 / 2.2.24 (sources uniquement)"
+  ]
 }

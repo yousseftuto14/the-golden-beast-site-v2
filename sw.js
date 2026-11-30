@@ -1,25 +1,28 @@
 /* Service worker de The Golden Beast : installation iPhone/Android et mode hors ligne. */
 importScripts('./sw-icons.js');
-const CACHE = 'blackbeast-v2.3.1';
+/* Toutes les ressources sont relatives à la base du site dédié : aucun
+   chemin absolu de l'ancien dossier, quel que soit le préfixe d'hébergement. */
+const CACHE = 'goldenbeast-v2.3.9-b120';
+const BASE = self.location.pathname.replace(/[^/]*$/, '');
 const SHELL = [
-  '/the-golden-beast-site-v2/',
-  '/the-golden-beast-site-v2/index.html',
-  '/the-golden-beast-site-v2/css/app.css',
-  '/the-golden-beast-site-v2/js/app.js',
-  '/the-golden-beast-site-v2/js/data.js',
-  '/the-golden-beast-site-v2/js/engine.js',
-  '/the-golden-beast-site-v2/js/french.js',
-  '/the-golden-beast-site-v2/js/icons.js',
-  '/the-golden-beast-site-v2/js/annotate.js',
-  '/the-golden-beast-site-v2/js/sounds.js',
-  '/the-golden-beast-site-v2/sw-icons.js',
-  '/the-golden-beast-site-v2/assets/youssef_avatar.png',
-  '/the-golden-beast-site-v2/travail.html',
-  '/the-golden-beast-site-v2/travail_live.json',
-  '/the-golden-beast-site-v2/manifest.webmanifest',
-  '/the-golden-beast-site-v2/assets/icon-192.png',
-  '/the-golden-beast-site-v2/assets/icon-512.png',
-  '/the-golden-beast-site-v2/version.json'
+  './',
+  'index.html',
+  'css/app.css',
+  'js/app.js',
+  'js/data.js',
+  'js/engine.js',
+  'js/french.js',
+  'js/icons.js',
+  'js/annotate.js',
+  'js/sounds.js',
+  'sw-icons.js',
+  'assets/youssef_avatar.png',
+  'travail.html',
+  'travail_live.json',
+  'manifest.webmanifest',
+  'assets/icon-192.png',
+  'assets/icon-512.png',
+  'version.json'
 ].concat(ICON_SHELL);
 
 self.addEventListener('install', event => {
@@ -41,7 +44,7 @@ self.addEventListener('fetch', event => {
   if (url.pathname.startsWith('/api/') || url.pathname === '/health') return;
   // Images de cartes : cache d'abord (économie de forfait 4G). Une fois
   // téléchargées, elles sont intégrées à l'application et ne se rechargent plus.
-  if (url.pathname.startsWith('/the-golden-beast-site-v2/assets/cards/')) {
+  if (url.pathname.indexOf(BASE + 'assets/cards/') === 0) {
     event.respondWith(
       caches.open(CACHE).then(async cache => {
         const hit = await cache.match(event.request);
