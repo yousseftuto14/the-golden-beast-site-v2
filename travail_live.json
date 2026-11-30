@@ -1,0 +1,17 @@
+{
+  "titre": "Version correctrice No-Render The Golden Beast",
+  "tache": "Etape 7 - Publication et sauvegarde - OK",
+  "detail": "Regle 256 appliquee, lots 1 a 6 verifies, corrections mineures UI, npm run check SAIN, sauvegarde miroirunique.",
+  "statut": "termine_local",
+  "version": "2.3.1",
+  "build": 112,
+  "steps": [
+    "Etape 1 - Suppression Render - 100%",
+    "Etape 2 - Manifest GitHub Releases - 100%",
+    "Etape 3 - Mise a jour native directe - 100%",
+    "Etape 4 - Version 2.3.1 b112 - 100%",
+    "Etape 5 - Reconstruction APK - 100%",
+    "Etape 6 - Checks et deploiement - 100%",
+    "Etape 7 - Release, notes et sauvegarde - 100%"
+  ]
+}

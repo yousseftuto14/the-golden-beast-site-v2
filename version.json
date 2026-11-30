@@ -1,0 +1,22 @@
+{
+  "version": "2.3.7",
+  "build": 118,
+  "maintenance": false,
+  "maintenanceMessage": "",
+  "serverUrl": "",
+  "minSupportedVersion": "1.2.0",
+  "releaseNotes": "The Golden Beast 2.3.7 : site dedie GitHub Pages, sans Render ni maintenance.",
+  "suggestions": [
+    "Tester l installation native",
+    "Verifier le lien GitHub",
+    "Controle automatique de l asset APK",
+    "Verification SHA-256 native"
+  ],
+  "noticeId": "2026-11-29-v2.3.7-b118",
+  "apkUrl": "https://github.com/yousseftuto14/the-black-beast/releases/download/v2.3.7-b118/TheGoldenBeast-v2.3.7-b118.apk",
+  "apkSha256": "23315b047081185cff0321887bfa11fd256360c9363baea79dbcef7b12b19675",
+  "apkTaille": 38794143,
+  "siteTelechargements": "https://yousseftuto14.github.io/golden-beast-downloads.html",
+  "siteDedie": "https://yousseftuto14.github.io/the-golden-beast-site-v2/",
+  "apk": "TheGoldenBeast-v2.3.7-b118.apk"
+}

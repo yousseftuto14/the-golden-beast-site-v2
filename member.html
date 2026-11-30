@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Espace Membre — The Golden Beast</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:#f0f7ff;color:#102a43}
+    .wrap{max-width:900px;margin:0 auto;padding:18px}
+    .top{display:flex;justify-content:space-between;align-items:center;background:#fff;border-bottom:2px solid #d99a09;padding:12px 18px}
+    .top b{font-family:Georgia,serif;color:#8a5a00;font-size:20px}
+    .pill{display:inline-block;padding:3px 8px;border-radius:99px;font-size:10px;font-weight:700;background:#e8f5ec;color:#12924a}
+    .card{background:#fff;border:1px solid rgba(30,110,180,.2);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 4px 14px rgba(31,91,150,.07)}
+    h2{font-size:16px;color:#8a5a00;margin:0 0 10px}
+    nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+    nav button{border:1px solid #e0b44a;background:#fff;color:#8a5a00;border-radius:9px;padding:8px 12px;font-weight:700;cursor:pointer;font-size:12px}
+    nav button.active{background:#fff3d0}
+    .screen{display:none}.screen.active{display:block}
+    input,select{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;margin:4px 0}
+    button.btn{border:0;border-radius:9px;background:linear-gradient(180deg,#ffdc7d,#d99a09);color:#2b1a00;font-weight:800;padding:9px 14px;cursor:pointer}
+    table{width:100%;border-collapse:collapse;font-size:12px}td{padding:6px;border-bottom:1px solid #eef2f7}
+    .msg{background:#f6fbff;border:1px solid #e2ecf7;border-radius:10px;padding:8px;margin-bottom:6px;font-size:12px}
+    .msg.mine{background:#fff8e1;border-color:#e0b44a}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .stat{background:#f8fbff;border:1px solid #e2ecf7;border-radius:10px;padding:10px;text-align:center;font-size:11px}
+    .stat b{display:block;font-size:20px;color:#8a5a00}
+    .note{font-size:11px;color:#5c7a99}
+    .locked{opacity:.6;pointer-events:none}
+    .demo-notice{background:#fff4cc;color:#7a5200;border-bottom:1px solid #e0b44a;padding:8px 18px;font-size:12px;text-align:center}
+  </style>
+</head>
+<body>
+<div class="demo-notice" role="note">Page de démonstration locale — non connectée au compte officiel. Utilisez l'application principale (`/the-golden-beast-site-v2/`) pour vous authentifier.</div>
+<div class="top"><b>The Golden Beast — Espace Membre</b><span class="pill" id="rank">● Membre</span></div>
+<div class="wrap">
+  <div class="card">
+    <h2>Se connecter</h2>
+    <input id="nick" placeholder="Votre pseudo" value="Ami">
+    <button class="btn" id="join">Entrer</button>
+    <p class="note">En tant que membre, vous pouvez discuter, consulter les tournois et analyser un tag. Vous ne pouvez PAS modifier les réglages, les rôles ou le mode maintenance — ces actions sont réservées à l'administrateur.</p>
+  </div>
+  <nav>
+    <button class="active" data-s="home">Accueil</button>
+    <button data-s="members">Membres</button>
+    <button data-s="chat">Chat</button>
+    <button data-s="tournaments">Tournois</button>
+    <button data-s="analyze">Analyser un tag</button>
+  </nav>
+
+  <section class="screen active" data-s="home">
+    <div class="card"><h2>Bienvenue dans la communauté</h2>
+      <p class="note">Ceci est l'aperçu de ce que voient les membres. Les actions d'administration (ban, mute, promotion, maintenance, interface) existent mais ne sont pas accessibles depuis cet espace.</p>
+      <div class="grid2"><div class="stat"><b id="s-online">0</b>membres en ligne</div><div class="stat"><b id="s-msgs">0</b>messages</div></div>
+    </div>
+  </section>
+
+  <section class="screen" data-s="members">
+    <div class="card"><h2>Membres connectés</h2><table><tbody id="members"></tbody></table></div>
+  </section>
+
+  <section class="screen" data-s="chat">
+    <div class="card"><h2>Chat communautaire</h2>
+      <select id="channel"><option value="général">#général</option><option value="partage-decks">#partage-decks</option><option value="tournois-gratuits">#tournois-gratuits</option><option value="aide-bot">#aide-bot</option></select>
+      <div id="chat"></div>
+      <input id="text" placeholder="Votre message…"><button class="btn" id="send">Envoyer</button>
+    </div>
+  </section>
+
+  <section class="screen" data-s="tournaments">
+    <div class="card"><h2>Tournois de la communauté</h2><div id="tournaments"></div></div>
+  </section>
+
+  <section class="screen" data-s="analyze">
+    <div class="card"><h2>Analyser un joueur</h2>
+      <input id="tag" placeholder="#ABC123"><button class="btn" id="go-analyze">Voir</button>
+      <div id="profile"></div>
+    </div>
+  </section>
+</div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let nick='Ami';
+async function api(path,o){const r=await fetch(path,o);const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'HTTP '+r.status);return d}
+async function post(path,body){return api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}
+function toast(m){alert(m)}
+$('#join').onclick=()=>{nick=$('#nick').value.trim()||'Ami';$('#rank').textContent='● Membre : '+nick;refresh();};
+$$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.toggle('active',x===b));$$('.screen').forEach(s=>s.classList.toggle('active',s.dataset.s===b.dataset.s));refresh()});
+async function refresh(){
+  try{
+    const st=await api('/api/online/state?nick='+encodeURIComponent(nick)+'&after=0&channel='+encodeURIComponent($('#channel').value));
+    $('#s-online').textContent=st.members.filter(m=>m.online).length;
+    $('#members').innerHTML=st.members.map(m=>`<tr><td>${esc(m.nick)}</td><td>${m.online?'● En ligne':'○ Vu '+m.secondsAgo+'s'}</td><td>${m.level===5?'Admin':m.level>0?'Chef '+m.level:'Membre'}</td></tr>`).join('');
+    $('#s-msgs').textContent=st.messages.length;
+    $('#chat').innerHTML=st.messages.map(m=>`<div class="msg ${m.nick===nick?'mine':''}"><b>${esc(m.nick)}</b> ${esc(m.text||m.type)}</div>`).join('');
+  }catch(e){}
+  try{const t=await api('/api/tournaments');$('#tournaments').innerHTML=t.map(x=>`<div class="card"><b>${esc(x.title)}</b> <code>${esc(x.tag)}</code> <span class="note">${esc(x.mode||'1v1')} · gratuit</span></div>`).join('')||'<p class="note">Aucun tournoi.</p>'}catch(e){}
+}
+$('#send').onclick=async()=>{const text=$('#text').value.trim();if(!text)return;try{await post('/api/online/message',{nick,channel:$('#channel').value,type:'text',text});$('#text').value='';refresh()}catch(e){toast(e.message)}};
+$('#go-analyze').onclick=async()=>{const tag=$('#tag').value.trim();if(!tag)return;try{const p=await api('/api/cr/players/'+encodeURIComponent(tag));$('#profile').innerHTML=`<div class="grid2"><div class="stat"><b>${p.trophies}</b>trophées</div><div class="stat"><b>${p.kingTowerLevel}</b>niveau roi</div></div><p>${esc(p.name)} · ${esc((p.arena||{}).name||'')}</p>`}catch(e){$('#profile').textContent=e.message}};
+setInterval(refresh,5000);refresh();
+</script>
+</body>
+</html>
