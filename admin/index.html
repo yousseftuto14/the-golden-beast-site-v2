@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Console Admin — The Golden Beast</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/the-golden-beast-site-v2/css/admin.css">
+</head>
+<body>
+  <div id="login" class="login">
+    <div class="login-card">
+      <div class="crown">♛</div>
+      <h1>THE GOLDEN BEAST</h1>
+      <p>Cet endroit est réservé aux développeurs.<br><b>The Golden Beast</b></p>
+      <input id="admin-nick" type="text" value="Youssef" autocomplete="off">
+      <input id="admin-password" type="password" placeholder="Mot de passe administrateur" autocomplete="off">
+      <button class="btn primary" id="btn-login">Entrer dans la console</button>
+      <small id="login-error"></small>
+    </div>
+  </div>
+
+  <div id="console" class="console hidden">
+    <aside class="sidebar">
+      <div class="side-brand"><span>♛</span><div><b>THE GOLDEN BEAST</b><small>ADMIN CONSOLE v1.0</small></div></div>
+      <nav>
+        <button class="active" data-panel="overview">📊 Vue d'ensemble</button>
+        <button data-panel="members">👥 Membres & Staff</button>
+        <button data-panel="messages">💬 Messages</button>
+        <button data-panel="tournaments">🏆 Tournois</button>
+        <button data-panel="maintenance">🛠️ Maintenance</button>
+        <button data-panel="interface">🎨 Interface</button>
+        <button data-panel="devtools">⚙️ Outils développeur</button>
+        <button data-panel="stream">📡 Diffusion & partage</button>
+        <button data-panel="master">🛡️ Commandes totales</button>
+      </nav>
+      <div class="side-foot"><span id="admin-status">● Connecté</span><button id="btn-theme" title="Changer le thème de la console">☀️ Clair</button><button id="btn-logout">Déconnexion</button></div>
+    </aside>
+
+    <main class="content">
+      <header class="top"><h1 id="panel-title">Vue d'ensemble</h1><span id="clock"></span></header>
+
+      <section class="panel active" data-panel="overview">
+        <div class="stats" id="overview-stats"></div>
+        <div class="grid-2">
+          <div class="card"><h3>État du serveur</h3><pre id="overview-json"></pre></div>
+          <div class="card"><h3>Actions rapides</h3>
+            <div class="quick-actions">
+              <button class="btn" data-go-panel="maintenance">Activer la maintenance</button>
+              <button class="btn" data-go-panel="members">Gérer le staff</button>
+              <button class="btn" data-go-panel="interface">Modifier l'interface</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" data-panel="members">
+        <div class="card">
+          <div class="card-head"><h3>Membres connectés</h3><button class="btn small" id="btn-members-refresh">Actualiser</button></div>
+          <table><thead><tr><th>Pseudo</th><th>Grade</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="members-body"></tbody></table>
+        </div>
+        <div class="card"><h3>Promotion manuelle</h3>
+          <div class="inline">
+            <input id="promo-nick" placeholder="Pseudo du membre">
+            <select id="promo-level"><option value="1">Chef I</option><option value="2">Chef II</option><option value="3">Chef III</option><option value="4">Chef IV</option><option value="0">Membre</option></select>
+            <button class="btn primary" id="btn-promote">Appliquer le grade</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" data-panel="messages">
+        <div class="card">
+          <div class="card-head"><h3>Messages récents</h3><button class="btn small" id="btn-messages-refresh">Actualiser</button></div>
+          <table><thead><tr><th>#</th><th>Auteur</th><th>Type</th><th>Salon</th><th>Contenu</th><th>Actions</th></tr></thead><tbody id="messages-body"></tbody></table>
+        </div>
+      </section>
+
+      <section class="panel" data-panel="tournaments">
+        <div class="card">
+          <div class="card-head"><h3>Tournois de la communauté</h3><button class="btn small" id="btn-tournaments-refresh">Actualiser</button></div>
+          <table><thead><tr><th>Titre</th><th>Tag</th><th>Mode</th><th>Gagnant</th><th>Actions</th></tr></thead><tbody id="tournaments-body"></tbody></table>
+        </div>
+        <div class="card"><h3>Finder mondial</h3><p>Index des tournois ouverts détectés via l'API officielle.</p><button class="btn" id="btn-finder-refresh-admin">Vider le cache et relancer la recherche</button><p id="finder-state"></p></div>
+      </section>
+
+      <section class="panel" data-panel="maintenance">
+        <div class="card">
+          <h3>Mode maintenance</h3>
+          <p>Le bandeau s'affiche chez tous les membres ; le chat reste ouvert.</p>
+          <label><input id="maint-enabled" type="checkbox"> Activer la maintenance</label>
+          <label><input id="maint-full" type="checkbox"> 🔒 Verrouiller totalement (application éteinte pour tous)</label>
+          <label>Message affiché</label>
+          <input id="maint-message" type="text">
+          <div class="preview" id="maint-preview"></div>
+          <button class="btn primary" id="btn-maint-apply">Appliquer</button>
+        </div>
+      </section>
+
+      <section class="panel" data-panel="interface">
+        <div class="card">
+          <h3>Personnalisation de l'interface</h3>
+          <label>Couleur d'accent</label>
+          <input id="set-accent" type="color" value="#d99a09">
+          <label>Texte de la bannière</label>
+          <input id="set-banner" type="text">
+          <label>Titre d'accueil</label>
+          <input id="set-welcome" type="text">
+          <button class="btn primary" id="btn-settings-save">Enregistrer</button>
+          <small>Ces réglages sont servis par le serveur et pourront être appliqués à la prochaine version de l'APK.</small>
+        </div>
+      </section>
+
+      <section class="panel" data-panel="stream">
+        <div class="card">
+          <h3>Lien de l'application</h3>
+          <div class="inline"><input id="stream-link" value="https://yousseftuto14.github.io/beast/index.html"><button class="btn primary" id="btn-copy-link">Copier le lien</button></div>
+          <small>Ce lien sert au partage, aux QR codes et aux annonces.</small>
+        </div>
+        <div class="card">
+          <h3>Diffusion & partage</h3>
+          <p>Ouvrez la plateforme, connectez-vous et confirmez dans sa page. Aucun identifiant n'est stocké dans l'application.</p>
+          <div class="stream-grid">
+            <div class="stream-card"><b>▶️ YouTube</b><small>Live Studio — démarrer un live</small><button class="btn small" data-stream="https://studio.youtube.com/">Ouvrir</button></div>
+            <div class="stream-card"><b>🟣 Twitch</b><small>Tableau de bord du stream</small><button class="btn small" data-stream="https://dashboard.twitch.tv/">Ouvrir</button></div>
+            <div class="stream-card"><b>🎵 TikTok</b><small>TikTok Live — diffuser</small><button class="btn small" data-stream="https://www.tiktok.com/live/">Ouvrir</button></div>
+            <div class="stream-card"><b>💬 Discord</b><small>Partager le lien dans un serveur</small><button class="btn small" data-stream="https://discord.com/app">Ouvrir</button></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" data-panel="master">
+        <div class="card">
+          <h3>Commandes totales — messagerie</h3>
+          <p>Actions réservées au développeur. La suppression est définitive.</p>
+          <div class="inline">
+            <input id="master-msg-id" type="number" placeholder="ID du message à supprimer">
+            <button class="btn danger" id="btn-master-delete">Supprimer ce message</button>
+          </div>
+          <div class="inline">
+            <button class="btn danger" id="btn-master-delete-all">⚠️ Supprimer TOUS les messages</button>
+            <button class="btn" id="btn-master-archive-all">Archiver tous les messages</button>
+          </div>
+          <p id="master-status"></p>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>🔑 Demandes de réinitialisation</h3><button class="btn small" id="btn-reset-refresh">Actualiser</button></div>
+          <div id="admin-reset-list"></div>
+        </div>
+        <div class="card">
+          <h3>Raccourcis</h3>
+          <div class="quick-actions">
+            <button class="btn" data-go-panel="messages">Voir les messages</button>
+            <button class="btn" data-go-panel="members">Gérer les membres</button>
+            <button class="btn" data-go-panel="maintenance">Maintenance</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" data-panel="devtools">
+        <div class="card">
+          <h3>Endpoints & diagnostic</h3>
+          <div class="inline">
+            <select id="endpoint-select">
+              <option value="/health">/health</option>
+              <option value="/api/version">/api/version</option>
+              <option value="/api/online/channels">/api/online/channels</option>
+              <option value="/api/tournaments">/api/tournaments</option>
+              <option value="/api/bot/manual">/api/bot/manual</option>
+              <option value="/api/cr/cards">/api/cr/cards</option>
+            </select>
+            <button class="btn" id="btn-endpoint">Tester</button>
+          </div>
+          <pre id="endpoint-output">—</pre>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+  <script src="/the-golden-beast-site-v2/js/admin.js"></script>
+</body>
+</html>
